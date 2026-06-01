@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Психолого-педагогический тест (70 вопросов)</title>
+    <!-- SortableJS для drag-and-drop порядка -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #e9f0fc 0%, #d9e3f0 100%);
+            padding: 30px 20px;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: #0a2b3e;
+            color: white;
+            padding: 25px 30px;
+            border-radius: 40px 40px 20px 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        .header p {
+            opacity: 0.85;
+        }
+        .quiz-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            border: 1px solid #e2edf7;
+        }
+        .quiz-card.incorrect {
+            background: #fff0f0;
+            border-left: 8px solid #e53e3e;
+        }
+        .quiz-card.correct-highlight {
+            border-left: 8px solid #38a169;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .question-num {
+            font-weight: 700;
+            background: #eef2ff;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #1e3a8a;
+        }
+        .question-type {
+            font-size: 0.7rem;
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #2d3748;
+        }
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #1a2c3e;
+            margin: 15px 0 18px 0;
+            padding-left: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+        .options-area {
+            margin: 10px 0 5px 0;
+        }
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .radio-group label, .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            background: #f9fafc;
+            padding: 8px 16px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+        }
+        .radio-group label:hover, .checkbox-group label:hover {
+            background: #eef2ff;
+            transform: translateX(5px);
+        }
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #3b82f6;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+        }
+        .match-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            background: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 20px;
+        }
+        .match-term {
+            font-weight: 600;
+            min-width: 130px;
+        }
+        .match-select {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+        }
+        .sort-list {
+            list-style: none;
+            background: #f1f5f9;
+            border-radius: 24px;
+            padding: 12px;
+        }
+        .sort-list li {
+            background: white;
+            margin: 8px 0;
+            padding: 12px 18px;
+            border-radius: 60px;
+            border: 1px solid #cbd5e6;
+            cursor: grab;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .sort-list li:active { cursor: grabbing; }
+        .text-input {
+            padding: 10px 16px;
+            border-radius: 60px;
+            border: 1px solid #cbd5e1;
+            width: 100%;
+            max-width: 450px;
+        }
+        .truefalse-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .truefalse-group label {
+            background: #f1f5f9;
+            padding: 8px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dropdown-question select {
+            padding: 10px 24px;
+            border-radius: 60px;
+            background: white;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-submit {
+            background: linear-gradient(105deg, #1f6392, #3b82f6);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 14px 28px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            margin: 20px 0 15px;
+            transition: 0.2s;
+        }
+        .btn-submit:hover {
+            transform: scale(0.98);
+            background: linear-gradient(105deg, #0e4a70, #2563eb);
+        }
+        .result-panel {
+            background: #f0f4fe;
+            border-radius: 32px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 20px;
+            border-left: 8px solid #2563eb;
+        }
+        .score-big {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0f2b6d;
+        }
+        .reset-btn {
+            background: transparent;
+            border: 1.5px solid #4a6a8b;
+            padding: 8px 24px;
+            border-radius: 40px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .correct-answer-hint {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #2c5282;
+            background: #e9f0f5;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 30px;
+            color: #4a5568;
+        }
+        @media (max-width: 700px) {
+            .quiz-card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="test-container">
+    <div class="header">
+        <h1>📖 Магистерский тест: психология и педагогика младшего школьника</h1>
+        <p>70 вопросов · все разделы из материалов ГИА · ответы с пояснениями</p>
+    </div>
+
+    <div id="dynamicForm"></div>
+    <button id="submitAllBtn" class="btn-submit">✅ ЗАВЕРШИТЬ ТЕСТ И УЗНАТЬ РЕЗУЛЬТАТ</button>
+    <div id="resultContainer" style="display: none;" class="result-panel">
+        <div class="score-big" id="scoreDisplay">0 / 0</div>
+        <div id="resultFeedback"></div>
+        <button id="fullResetBtn" class="reset-btn">🔄 Пройти заново (все перемешается)</button>
+    </div>
+    <footer>При каждой новой попытке вопросы и варианты ответов меняются местами. Неправильные ответы подсвечиваются красным, показываются правильные.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // БАЗА ВОПРОСОВ (70+ штук, охватывающих весь PDF)
+    // --------------------------------------------------------------
+    const rawQuestions = [
+        // 1-10: Темперамент, характер, Выготский, Эльконин
+        { type: "single", text: "Кто ввел понятие «зона ближайшего развития»?", options: ["Л.С. Выготский", "Д.Б. Эльконин", "А.Н. Леонтьев", "П.П. Блонский"], correct: "Л.С. Выготский" },
+        { type: "single", text: "Какой тип темперамента характеризуется силой, неуравновешенностью, высокой скоростью реакций?", options: ["Сангвиник", "Холерик", "Флегматик", "Меланхолик"], correct: "Холерик" },
+        { type: "single", text: "По И.П. Павлову, физиологической основой темперамента является:", options: ["Тип нервной системы", "Строение головного мозга", "Гуморальная регуляция", "Социальный опыт"], correct: "Тип нервной системы" },
+        { type: "multiple", text: "Какие из перечисленных свойств относятся к познавательным способностям (по Шадрикову)?", options: ["Внимание", "Характер", "Память", "Мышление", "Темперамент"], correct: ["Внимание","Память","Мышление"] },
+        { type: "single", text: "Центральное новообразование младшего школьного возраста по Л.И. Божович:", options: ["Внутренняя позиция школьника", "Рефлексия", "Произвольность", "Научные понятия"], correct: "Внутренняя позиция школьника" },
+        { type: "truefalse", text: "Утверждение: «Кризис 7 лет характеризуется потерей детской непосредственности».", correct: "true" },
+        { type: "single", text: "Автор учения об акцентуациях характера (типология для подростков, но применяется и у младших школьников):", options: ["К. Леонгард и А.Е. Личко", "З. Фрейд", "Ж. Пиаже", "Б.М. Теплов"], correct: "К. Леонгард и А.Е. Личко" },
+        { type: "fill", text: "По В.Д. Шадрикову, способности индивида – это ___________ механизмы (врожденные).", correct: "функциональные" },
+        { type: "single", text: "Кто разработал структуру учебной деятельности (учебная задача, действия, контроль, оценка)?", options: ["Д.Б. Эльконин и В.В. Давыдов", "Л.С. Выготский", "П.Я. Гальперин", "В.Д. Шадриков"], correct: "Д.Б. Эльконин и В.В. Давыдов" },
+        { type: "single", text: "Методика «Лесенка» (В.Г. Щур) предназначена для диагностики:", options: ["Самооценки", "Тревожности", "Мотивации учения", "Школьной зрелости"], correct: "Самооценки" },
+        // 11-20: Готовность к школе, УВК
+        { type: "multiple", text: "Какие компоненты входят в психологическую готовность к школе? (выберите несколько)", options: ["Интеллектуальная", "Личностно-мотивационная", "Эмоционально-волевая", "Физиологическая", "Профессиональная"], correct: ["Интеллектуальная","Личностно-мотивационная","Эмоционально-волевая","Физиологическая"] },
+        { type: "single", text: "Тест Керна-Йирасика оценивает:", options: ["Школьную зрелость", "Уровень IQ", "Самооценку", "Тревожность"], correct: "Школьную зрелость" },
+        { type: "fill", text: "Согласно Н.В. Нижегородцевой и В.Д. Шадрикову, психологическая готовность – это совокупность ______________ качеств.", correct: "учебно-важных" },
+        { type: "truefalse", text: "«Внутренняя позиция школьника» формируется только в процессе обучения, а не до школы.", correct: "false" },
+        { type: "single", text: "Кто из учёных ввел понятие «социальная ситуация развития»?", options: ["Л.С. Выготский", "Д.Б. Эльконин", "А.Н. Леонтьев", "С.Л. Рубинштейн"], correct: "Л.С. Выготский" },
+        { type: "match", text: "Сопоставьте ученого и его вклад в возрастную психологию:", pairs: ["Л.С. Выготский","Д.Б. Эльконин","Л.И. Божович","А.Н. Леонтьев"], matchOptions: ["Периодизация с ведущей деятельностью","Внутренняя позиция школьника","Зона ближайшего развития","Общая теория деятельности"], correct: ["Зона ближайшего развития","Периодизация с ведущей деятельностью","Внутренняя позиция школьника","Общая теория деятельности"] },
+        { type: "single", text: "Какая деятельность является ведущей в младшем школьном возрасте по Эльконину?", options: ["Учебная", "Игровая", "Трудовая", "Общение"], correct: "Учебная" },
+        { type: "fill", text: "По Шадрикову способности делятся на три уровня: индивида, субъекта деятельности и _________.", correct: "личности" },
+        { type: "multiple", text: "Выберите методы нравственного воспитания (по Сухомлинскому, Макаренко):", options: ["Методы формирования сознания", "Методы организации деятельности", "Методы стимулирования", "Методы наказания розгами", "Метод свободного воспитания"], correct: ["Методы формирования сознания","Методы организации деятельности","Методы стимулирования"] },
+        { type: "truefalse", text: "По А. Бандура, агрессивное поведение усваивается через наблюдение и подражание.", correct: "true" },
+        // 21-30: Нравственность, совесть, семейное воспитание
+        { type: "single", text: "Кто из учёных ввёл понятие «совестный акт» как нравственную очевидность?", options: ["И.А. Ильин", "В.Д. Шадриков", "Л.И. Божович", "К. Роджерс"], correct: "И.А. Ильин" },
+        { type: "fill", text: "Функции совести: регулятивная, оценочная и _________.", correct: "побудительная" },
+        { type: "multiple", text: "Какие стили семейного воспитания выделяют в классификации Д. Баумринд?", options: ["Авторитетный", "Авторитарный", "Либеральный", "Индифферентный", "Гиперопекающий"], correct: ["Авторитетный","Авторитарный","Либеральный","Индифферентный"] },
+        { type: "single", text: "Методика «Анализ семейных взаимоотношений» (АСВ) разработана:", options: ["Э.Г. Эйдемиллером", "А.Я. Варга", "В.В. Столиным", "Д. Баумринд"], correct: "Э.Г. Эйдемиллером" },
+        { type: "truefalse", text: "«Гипопротекция» — это стиль воспитания с чрезмерным контролем.", correct: "false" },
+        { type: "single", text: "Кто создал модель «пересекающихся сфер влияния» семьи и школы?", options: ["Дж. Эпштейн", "Л.С. Выготский", "К. Роджерс", "У. Бронфенбреннер"], correct: "Дж. Эпштейн" },
+        { type: "fill", text: "Психологическая безопасность образовательной среды – это отсутствие психологического _______ (унижений, буллинга).", correct: "насилия" },
+        { type: "multiple", text: "Какие компоненты входят в структуру психологической безопасности по И.А. Баевой?", options: ["Защищённость от насилия", "Референтность", "Удовлетворение потребностей", "Строгая дисциплина", "Высокие баллы ЕГЭ"], correct: ["Защищённость от насилия","Референтность","Удовлетворение потребностей"] },
+        { type: "single", text: "Автор теории социального научения, объясняющей усвоение агрессии:", options: ["А. Бандура", "З. Фрейд", "К. Лоренц", "Э. Фромм"], correct: "А. Бандура" },
+        { type: "truefalse", text: "Проектная деятельность в начальной школе должна быть обязательно индивидуальной.", correct: "false" },
+        // 31-40: Арт-терапия, игра, коммуникативные навыки
+        { type: "single", text: "Кто считается основателем арт-терапии?", options: ["М. Наумбург", "К. Юнг", "А. Маслоу", "К. Роджерс"], correct: "М. Наумбург" },
+        { type: "fill", text: "Метод «Нарисуй свой страх» относится к ___________ (направление арт-терапии).", correct: "изотерапии" },
+        { type: "match", text: "Соотнесите метод арт-терапии с его описанием:", pairs: ["Сказкотерапия","Песочная терапия","Куклотерапия","Музыкотерапия"], matchOptions: ["Работа с фигурками в песке","Использование музыки для релаксации","Обсуждение и придумывание сказок","Разговор с куклой для выражения эмоций"], correct: ["Обсуждение и придумывание сказок","Работа с фигурками в песке","Разговор с куклой для выражения эмоций","Использование музыки для релаксации"] },
+        { type: "multiple", text: "Какие формы работы относятся к игровым технологиям для развития коммуникации?", options: ["Ролевая игра «Магазин»", "Интервью", "Испорченный телефон", "Лекция учителя", "Контрольная работа"], correct: ["Ролевая игра «Магазин»","Интервью","Испорченный телефон"] },
+        { type: "single", text: "Кто из ученых создал теорию ролевой игры как школы социальных отношений?", options: ["Д.Б. Эльконин", "Л.С. Выготский", "С.Л. Рубинштейн", "А.С. Макаренко"], correct: "Д.Б. Эльконин" },
+        { type: "truefalse", text: "Упражнение «Два человека – один маркер» развивает координацию и умение договариваться.", correct: "true" },
+        { type: "fill", text: "По Г.А. Цукерман, одна из форм учебного сотрудничества – это работа в ________.", correct: "парах" },
+        { type: "single", text: "Какая игра помогает тренировать активное слушание и задавать вопросы?", options: ["Интервью", "Магазин", "Краски", "Море волнуется"], correct: "Интервью" },
+        { type: "multiple", text: "Какие методы относятся к арт-терапии?", options: ["Изотерапия", "Логотерапия", "Сказкотерапия", "Песочная терапия", "Гештальт-терапия"], correct: ["Изотерапия","Сказкотерапия","Песочная терапия"] },
+        { type: "single", text: "Автор методики «Рисунок семьи» для диагностики детско-родительских отношений:", options: ["Р. Бернс и С. Кауфман", "Д. Векслер", "Г. Роршах", "К. Маховер"], correct: "Р. Бернс и С. Кауфман" },
+        // 41-50: УУД, проектная деятельность, диагностика
+        { type: "multiple", text: "Какие виды универсальных учебных действий (УУД) выделяют в ФГОС?", options: ["Личностные", "Регулятивные", "Познавательные", "Коммуникативные", "Профессиональные"], correct: ["Личностные","Регулятивные","Познавательные","Коммуникативные"] },
+        { type: "single", text: "Метод проектов (learning by doing) предложил:", options: ["Дж. Дьюи", "В. Килпатрик", "Е.С. Полат", "Я.А. Коменский"], correct: "Дж. Дьюи" },
+        { type: "fill", text: "На первом этапе проекта формулируется _________, затем планирование и реализация.", correct: "проблема" },
+        { type: "truefalse", text: "В начальной школе проекты могут быть только коллективными.", correct: "false" },
+        { type: "single", text: "Какая анкета используется для диагностики школьной мотивации младших школьников?", options: ["Анкета Н.Г. Лускановой", "Опросник Варга-Столина", "Тест Кеттелла", "MMPI"], correct: "Анкета Н.Г. Лускановой" },
+        { type: "multiple", text: "Методы диагностики нравственных качеств:", options: ["Наблюдение", "Беседа", "Незаконченные предложения", "Анализ мочи", "Социометрия"], correct: ["Наблюдение","Беседа","Незаконченные предложения"] },
+        { type: "single", text: "Кто разработал типологию акцентуаций характера, применимую к подросткам, но часто используемую в педпсихологии?", options: ["А.Е. Личко", "Б.М. Теплов", "В.Д. Небылицын", "К. Юнг"], correct: "А.Е. Личко" },
+        { type: "fill", text: "По В.А. Сухомлинскому, эффективный метод нравственного воспитания — это личный ________ взрослого.", correct: "пример" },
+        { type: "truefalse", text: "Структура учебной деятельности по Эльконину включает мотив, учебную задачу, учебные действия, контроль и оценку.", correct: "true" },
+        { type: "single", text: "Методика «Три оценки» (А.И. Липкина) направлена на диагностику:", options: ["Самооценки", "Памяти", "Мышления", "Тревожности"], correct: "Самооценки" },
+        // 51-60: Одаренность, поликультурное воспитание, конфликты
+        { type: "multiple", text: "Какие факторы входят в модель одарённости Дж. Рензулли (три кольца)?", options: ["Способности выше среднего", "Креативность", "Мотивация", "Физическая сила", "Хорошая память"], correct: ["Способности выше среднего","Креативность","Мотивация"] },
+        { type: "single", text: "Автор системогенетического подхода к способностям:", options: ["В.Д. Шадриков", "Б.М. Теплов", "С.Л. Рубинштейн", "А.Н. Леонтьев"], correct: "В.Д. Шадриков" },
+        { type: "fill", text: "Поликультурное воспитание направлено на формирование толерантности и уважения к _______ разнообразию.", correct: "культурному" },
+        { type: "truefalse", text: "По И.А. Зимней, конфликт «учитель-ученик» можно полностью исключить из школьной жизни.", correct: "false" },
+        { type: "single", text: "Метод параллельного действия в воспитании разработал:", options: ["А.С. Макаренко", "В.А. Сухомлинский", "К.Д. Ушинский", "Ш.А. Амонашвили"], correct: "А.С. Макаренко" },
+        { type: "multiple", text: "Какие виды конфликтов выделяют в образовательной среде?", options: ["Ученик-ученик", "Учитель-ученик", "Учитель-родитель", "Учитель-учитель", "Школа-город"], correct: ["Ученик-ученик","Учитель-ученик","Учитель-родитель","Учитель-учитель"] },
+        { type: "single", text: "Основоположник сказкотерапии в России:", options: ["Т.Д. Зинкевич-Евстигнеева", "Л.С. Выготский", "Э. Берн", "М. Эриксон"], correct: "Т.Д. Зинкевич-Евстигнеева" },
+        { type: "fill", text: "ИКТ в образовании расшифровывается как информационно-____________ технологии.", correct: "коммуникационные" },
+        { type: "truefalse", text: "Смешанное обучение (blended learning) — это сочетание очных занятий с онлайн-компонентами.", correct: "true" },
+        { type: "single", text: "Платформа «Учи.ру» относится к:", options: ["Интерактивным тренажёрам", "Электронным журналам", "Видеоконференциям", "Социальным сетям"], correct: "Интерактивным тренажёрам" },
+        // 61-70: этика, психологическое консультирование, профилактика, дополнительно
+        { type: "multiple", text: "Какие принципы профессиональной этики психолога существуют?", options: ["Конфиденциальность", "Компетентность", "Ответственность", "Всезнание", "Навязывание помощи"], correct: ["Конфиденциальность","Компетентность","Ответственность"] },
+        { type: "single", text: "Что запрещено в работе психолога согласно этическому кодексу?", options: ["Нарушать конфиденциальность без согласия", "Использовать тесты", "Консультировать взрослых", "Работать в школе"], correct: "Нарушать конфиденциальность без согласия" },
+        { type: "fill", text: "Для профилактики агрессивного поведения эффективны игры на ______ (взаимодействие без конфликтов).", correct: "сотрудничество" },
+        { type: "truefalse", text: "Арт-терапия требует от ребёнка высоких художественных способностей.", correct: "false" },
+        { type: "single", text: "Методика «Кинетический рисунок семьи» позволяет оценить:", options: ["Взаимодействие в семье", "Интеллект", "Внимание", "Творческие способности"], correct: "Взаимодействие в семье" },
+        { type: "multiple", text: "Какие формы совместной деятельности школы и семьи эффективны для духовно-нравственного воспитания?", options: ["Совместные праздники", "Родительские собрания-диалоги", "Проекты "Семейная реликвия"", "Штрафы", "Игнорирование"], correct: ["Совместные праздники","Родительские собрания-диалоги","Проекты 'Семейная реликвия'"] },
+        { type: "fill", text: "По Б. Беттельгейму, волшебные сказки помогают детям справляться со страхами и развивают _________ интеллект.", correct: "эмоциональный" },
+        { type: "single", text: "Кто ввел термин «учебно-важные качества» (УВК) в контексте готовности к школе?", options: ["В.Д. Шадриков", "Н.В. Нижегородцева", "Л.С. Выготский", "Д.Б. Эльконин"], correct: "В.Д. Шадриков" },
+        { type: "truefalse", text: "Ответственность у младшего школьника формируется только через наказания.", correct: "false" },
+        { type: "match", text: "Соотнесите метод воспитания с его описанием:", pairs: ["Приучение", "Упражнение", "Поощрение", "Наказание естественных последствий"], matchOptions: ["Систематическое выполнение правил","Повторение нравственных действий","Одобрение поступков","Не убрал игрушки – не играешь"], correct: ["Систематическое выполнение правил","Повторение нравственных действий","Одобрение поступков","Не убрал игрушки – не играешь"] }
+    ];
+
+    // Функция перемешивания массива (Fisher-Yates)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Глобальное хранилище сгенерированных вопросов (с перемешанными опциями)
+    let currentQuestions = [];
+
+    // Генерация DOM
+    function buildTest() {
+        // Копируем вопросы и перемешиваем их порядок
+        let shuffledQ = shuffleArray([...rawQuestions]);
+        currentQuestions = shuffledQ.map((q, idx) => {
+            let newQ = { ...q, id: idx, userAnswer: null };
+            // Перемешиваем варианты ответов для типов single/multiple/match (сохраняем правильные)
+            if (q.type === "single" && q.options) {
+                let opts = [...q.options];
+                newQ.options = shuffleArray(opts);
+            }
+            if (q.type === "multiple" && q.options) {
+                let opts = [...q.options];
+                newQ.options = shuffleArray(opts);
+            }
+            if (q.type === "match") {
+                // Перемешаем варианты для соответствия (matchOptions)
+                let matchOpts = [...q.matchOptions];
+                newQ.matchOptions = shuffleArray(matchOpts);
+            }
+            return newQ;
+        });
+        renderQuestions(currentQuestions);
+    }
+
+    function renderQuestions(questions) {
+        const container = document.getElementById('dynamicForm');
+        container.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            card.setAttribute('data-qid', idx);
+            card.setAttribute('data-type', q.type);
+            // Заголовок
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'question-header';
+            headerDiv.innerHTML = `<span class="question-num">Вопрос ${idx+1}</span><span class="question-type">${getTypeLabel(q.type)}</span>`;
+            card.appendChild(headerDiv);
+            const textDiv = document.createElement('div');
+            textDiv.className = 'question-text';
+            textDiv.innerText = q.text;
+            card.appendChild(textDiv);
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options-area';
+            // Генерация полей ввода в зависимости от типа
+            if (q.type === 'single') {
+                const group = document.createElement('div');
+                group.className = 'radio-group';
+                q.options.forEach(opt => {
+                    const label = document.createElement('label');
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `q_${idx}`;
+                    radio.value = opt;
+                    radio.addEventListener('change', (e) => { questions[idx].userAnswer = e.target.value; });
+                    label.appendChild(radio);
+                    label.appendChild(document.createTextNode(opt));
+                    group.appendChild(label);
+                });
+                optionsDiv.appendChild(group);
+            }
+            else if (q.type === 'multiple') {
+                const group = document.createElement('div');
+                group.className = 'checkbox-group';
+                q.options.forEach(opt => {
+                    const label = document.createElement('label');
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.name = `q_${idx}_cb`;
+                    cb.value = opt;
+                    cb.addEventListener('change', (e) => {
+                        let current = questions[idx].userAnswer || [];
+                        if (e.target.checked) current.push(opt);
+                        else current = current.filter(v => v !== opt);
+                        questions[idx].userAnswer = current;
+                    });
+                    label.appendChild(cb);
+                    label.appendChild(document.createTextNode(opt));
+                    group.appendChild(label);
+                });
+                optionsDiv.appendChild(group);
+            }
+            else if (q.type === 'truefalse') {
+                const group = document.createElement('div');
+                group.className = 'truefalse-group';
+                const trueLabel = document.createElement('label');
+                const radioTrue = document.createElement('input');
+                radioTrue.type = 'radio';
+                radioTrue.name = `q_${idx}_tf`;
+                radioTrue.value = 'true';
+                radioTrue.addEventListener('change', () => { questions[idx].userAnswer = 'true'; });
+                trueLabel.appendChild(radioTrue);
+                trueLabel.appendChild(document.createTextNode('Верно'));
+                const falseLabel = document.createElement('label');
+                const radioFalse = document.createElement('input');
+                radioFalse.type = 'radio';
+                radioFalse.name = `q_${idx}_tf`;
+                radioFalse.value = 'false';
+                radioFalse.addEventListener('change', () => { questions[idx].userAnswer = 'false'; });
+                falseLabel.appendChild(radioFalse);
+                falseLabel.appendChild(document.createTextNode('Неверно'));
+                group.appendChild(trueLabel);
+                group.appendChild(falseLabel);
+                optionsDiv.appendChild(group);
+            }
+            else if (q.type === 'fill') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'text-input';
+                input.placeholder = 'Введите ответ...';
+                input.addEventListener('input', (e) => { questions[idx].userAnswer = e.target.value.trim().toLowerCase(); });
+                optionsDiv.appendChild(input);
+            }
+            else if (q.type === 'dropdown') {
+                const select = document.createElement('select');
+                select.style.padding = '8px 16px';
+                select.style.borderRadius = '40px';
+                const def = document.createElement('option');
+                def.value = '';
+                def.text = '-- выберите --';
+                select.appendChild(def);
+                q.options.forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt;
+                    option.text = opt;
+                    select.appendChild(option);
+                });
+                select.addEventListener('change', (e) => { questions[idx].userAnswer = e.target.value; });
+                optionsDiv.appendChild(select);
+            }
+            else if (q.type === 'match') {
+                // Отображение нескольких строк соответствия (используем выпадающие списки)
+                const matchDiv = document.createElement('div');
+                const pairs = q.pairs;
+                const matchOpts = q.matchOptions;
+                const selectedMap = {}; // для хранения ответов
+                questions[idx].userAnswer = {};
+                pairs.forEach((term, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'match-row';
+                    const termSpan = document.createElement('span');
+                    termSpan.className = 'match-term';
+                    termSpan.innerText = term;
+                    const select = document.createElement('select');
+                    select.className = 'match-select';
+                    const defOpt = document.createElement('option');
+                    defOpt.value = '';
+                    defOpt.text = '--- выберите пару ---';
+                    select.appendChild(defOpt);
+                    matchOpts.forEach(mopt => {
+                        const optEl = document.createElement('option');
+                        optEl.value = mopt;
+                        optEl.text = mopt;
+                        select.appendChild(optEl);
+                    });
+                    select.addEventListener('change', (e) => {
+                        questions[idx].userAnswer[term] = e.target.value;
+                    });
+                    row.appendChild(termSpan);
+                    row.appendChild(select);
+                    matchDiv.appendChild(row);
+                });
+                optionsDiv.appendChild(matchDiv);
+            }
+            card.appendChild(optionsDiv);
+            container.appendChild(card);
+        });
+    }
+
+    function getTypeLabel(type) {
+        const labels = { single: '🎯 Одиночный выбор', multiple: '✅ Множественный выбор', truefalse: '⚖️ Верно/Неверно', fill: '✍️ Вставьте слово', dropdown: '📥 Выпадающий список', match: '🔗 Соответствие' };
+        return labels[type] || type;
+    }
+
+    // Проверка ответов и подсветка
+    function evaluateAndShow() {
+        let total = currentQuestions.length;
+        let correctCount = 0;
+        // Сначала вычислим правильность каждого вопроса
+        currentQuestions.forEach((q, idx) => {
+            let isCorrect = false;
+            if (q.type === 'single') {
+                isCorrect = (q.userAnswer === q.correct);
+            } else if (q.type === 'multiple') {
+                let userSet = new Set(q.userAnswer || []);
+                let correctSet = new Set(q.correct);
+                if (userSet.size === correctSet.size && [...userSet].every(v => correctSet.has(v))) isCorrect = true;
+            } else if (q.type === 'truefalse') {
+                isCorrect = (q.userAnswer === q.correct);
+            } else if (q.type === 'fill') {
+                let norm = (q.userAnswer || '').toLowerCase().replace(/[^а-яё]/g, '');
+                let normCorrect = q.correct.toLowerCase().replace(/[^а-яё]/g, '');
+                isCorrect = (norm === normCorrect) || (norm.includes(normCorrect) && normCorrect.length>3);
+            } else if (q.type === 'dropdown') {
+                isCorrect = (q.userAnswer === q.correct);
+            } else if (q.type === 'match') {
+                const userMatch = q.userAnswer || {};
+                const correctMap = {};
+                for (let i=0; i<q.pairs.length; i++) correctMap[q.pairs[i]] = q.correct[i];
+                let allOk = true;
+                for (let term of q.pairs) {
+                    if (userMatch[term] !== correctMap[term]) { allOk = false; break; }
+                }
+                isCorrect = allOk;
+            }
+            if (isCorrect) correctCount++;
+            q._isCorrect = isCorrect;
+        });
+        // Подсветка карточек и показ правильных ответов
+        const cards = document.querySelectorAll('.quiz-card');
+        cards.forEach((card, idx) => {
+            const q = currentQuestions[idx];
+            card.classList.remove('incorrect', 'correct-highlight');
+            if (!q._isCorrect) {
+                card.classList.add('incorrect');
+                // Добавим подсказку с правильным ответом, если её нет
+                let hint = card.querySelector('.correct-answer-hint');
+                if (!hint) {
+                    let correctAnswerStr = '';
+                    if (q.type === 'single') correctAnswerStr = `✔ Правильный ответ: ${q.correct}`;
+                    else if (q.type === 'multiple') correctAnswerStr = `✔ Правильные ответы: ${q.correct.join(', ')}`;
+                    else if (q.type === 'truefalse') correctAnswerStr = `✔ Правильно: ${q.correct === 'true' ? 'Верно' : 'Неверно'}`;
+                    else if (q.type === 'fill') correctAnswerStr = `✔ Правильный ответ: ${q.correct}`;
+                    else if (q.type === 'dropdown') correctAnswerStr = `✔ Правильно: ${q.correct}`;
+                    else if (q.type === 'match') correctAnswerStr = `✔ Правильные пары: ${q.pairs.map((p,i)=>`${p} → ${q.correct[i]}`).join('; ')}`;
+                    const hintDiv = document.createElement('div');
+                    hintDiv.className = 'correct-answer-hint';
+                    hintDiv.innerText = correctAnswerStr;
+                    card.appendChild(hintDiv);
+                }
+            } else {
+                card.classList.add('correct-highlight');
+            }
+        });
+        // Отобразить результат
+        const resultDiv = document.getElementById('resultContainer');
+        const scoreSpan = document.getElementById('scoreDisplay');
+        const feedbackSpan = document.getElementById('resultFeedback');
+        scoreSpan.innerText = `${correctCount} / ${total}`;
+        feedbackSpan.innerHTML = correctCount === total ? '🎉 Идеально! Вы блестяще знаете материал. 🎉' : (correctCount >= 50 ? '👍 Хорошо! Но есть над чем поработать.' : '📘 Рекомендуем перечитать теорию и пройти тест ещё раз.');
+        resultDiv.style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    // Сброс / новая попытка с перемешиванием
+    function fullReset() {
+        document.getElementById('resultContainer').style.display = 'none';
+        buildTest();  // заново перемешивает все вопросы и варианты
+    }
+
+    // Инициализация и обработчики
+    document.addEventListener('DOMContentLoaded', () => {
+        buildTest();
+        document.getElementById('submitAllBtn').addEventListener('click', evaluateAndShow);
+        document.getElementById('fullResetBtn')?.addEventListener('click', fullReset);
+    });
+</script>
+</body>
+</html>
